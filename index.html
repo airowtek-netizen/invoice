@@ -785,6 +785,10 @@
         }
 
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
 
             .form-panel,
             .preview-panel .prev-actions,
@@ -805,7 +809,8 @@
             .a4 {
                 box-shadow: none;
                 border-radius: 0;
-                max-width: 100%
+                max-width: 100%;
+                margin: 0 auto
             }
         }
     </style>
@@ -1210,48 +1215,33 @@
 
                 // Create a container specifically for capturing
                 const captureContainer = document.createElement('div');
-                captureContainer.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:white;';
+                captureContainer.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#ffffff;margin:0;padding:0;box-sizing:border-box;z-index:-9999;';
 
                 // Clone the invoice and set fixed A4 proportional width (794px = A4 width at 96dpi)
                 const clone = previewEl.cloneNode(true);
-                clone.style.width = '794px';
-                clone.style.maxWidth = '794px';
-                clone.style.margin = '0';
-                clone.style.boxShadow = 'none';
-                clone.style.borderRadius = '0';
+                clone.style.cssText = 'width:794px !important;max-width:794px !important;min-width:794px !important;margin:0 !important;padding:0 !important;box-shadow:none !important;border-radius:0 !important;background:#ffffff !important;';
 
                 captureContainer.appendChild(clone);
                 document.body.appendChild(captureContainer);
 
-                // Copy styles to ensure pixel-perfect rendering in the clone
-                const copyStyles = (src, dest) => {
-                    const styles = window.getComputedStyle(src);
-                    for (const prop of styles) {
-                        dest.style[prop] = styles.getPropertyValue(prop);
-                    }
-                    const srcChildren = src.children;
-                    const destChildren = dest.children;
-                    for (let i = 0; i < srcChildren.length; i++) {
-                        copyStyles(srcChildren[i], destChildren[i]);
-                    }
-                };
-                copyStyles(previewEl, clone);
-
                 // Small delay to ensure styles and images settle
                 await new Promise(r => setTimeout(r, 100));
 
-                const canvas = await html2canvas(captureContainer, {
+                const canvas = await html2canvas(clone, {
                     scale: 2.5,
                     useCORS: true,
                     allowTaint: true,
                     backgroundColor: '#ffffff',
                     logging: false,
-                    width: 794
+                    width: 794,
+                    windowWidth: 794,
+                    scrollX: 0,
+                    scrollY: 0
                 });
 
                 document.body.removeChild(captureContainer);
 
-                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                const imgData = canvas.toDataURL('image/png');
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
 
@@ -1261,9 +1251,9 @@
 
                 if (imgH > pageH) {
                     const fitW = (canvas.width * pageH) / canvas.height;
-                    doc.addImage(imgData, 'JPEG', (pageW - fitW) / 2, 0, fitW, pageH);
+                    doc.addImage(imgData, 'PNG', (pageW - fitW) / 2, 0, fitW, pageH);
                 } else {
-                    doc.addImage(imgData, 'JPEG', 0, 0, imgW, imgH);
+                    doc.addImage(imgData, 'PNG', 0, 0, imgW, imgH);
                 }
 
                 const safeInvNo = (g('invNo') || 'draft').replace(/[/\\?%*:|"<>]/g, '-');
