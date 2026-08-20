@@ -900,6 +900,23 @@
                 <div class="row c1">
                     <div class="fld"><label>Work Order Date</label><input id="woDate" type="date" /></div>
                 </div>
+                <div class="row c1">
+                    <div class="fld">
+                        <label>Payment Terms</label>
+                        <input id="payTerms" list="payTermsList" placeholder="e.g. 100% Against Proforma / Net 30 Days"
+                            value="100% Against Proforma" />
+                        <datalist id="payTermsList">
+                            <option value="100% Against Proforma">
+                            <option value="Immediate on Receipt">
+                            <option value="50% Advance, 50% on Delivery">
+                            <option value="50% Advance, 50% on Completion">
+                            <option value="Net 15 Days">
+                            <option value="Net 30 Days">
+                            <option value="Net 45 Days">
+                            <option value="Against Delivery">
+                        </datalist>
+                    </div>
+                </div>
             </div>
 
             <!-- Line Items -->
@@ -915,9 +932,10 @@
                     <thead>
                         <tr>
                             <th style="width:3%">#</th>
-                            <th style="width:46%">Description</th>
-                            <th style="width:11%">Units</th>
-                            <th style="width:18%">Unit Price (₹)</th>
+                            <th style="width:36%">Description</th>
+                            <th style="width:14%">HSN/SAC</th>
+                            <th style="width:9%">Units</th>
+                            <th style="width:16%">Unit Price (₹)</th>
                             <th style="width:16%">Total (₹)</th>
                             <th style="width:6%"></th>
                         </tr>
@@ -928,9 +946,9 @@
 
                 <div class="tot-blk">
                     <div class="tot-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
-                    <div class="tot-row"><span>GST (<span id="gstLbl">18</span>%)</span><span id="gstAmt">₹0</span>
+                    <div class="tot-row"><span>IGST (<span id="gstLbl">18</span>%)</span><span id="gstAmt">₹0</span>
                     </div>
-                    <div class="tot-row grand"><span>Total (Incl. GST)</span><span id="grandTotal">₹0</span></div>
+                    <div class="tot-row grand"><span>Total (Incl. IGST)</span><span id="grandTotal">₹0</span></div>
                 </div>
                 <div class="words-lbl" id="amountWords">Amount in words will appear here</div>
 
@@ -1002,7 +1020,7 @@
 
     <script>
         let invoiceType = 'Tax Invoice';
-        let rows = [{ desc: '', units: '', unitPrice: '', total: '' }];
+        let rows = [{ desc: '', hsn: '', units: '', unitPrice: '', total: '' }];
         const logoDataUri = "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxzdmcgeG1sbnM6aW5rc2NhcGU9Imh0dHA6Ly93d3cuaW5rc2NhcGUub3JnL25hbWVzcGFjZXMvaW5rc2NhcGUiIHhtbG5zOnNvZGlwb2RpPSJodHRwOi8vc29kaXBvZGkuc291cmNlZm9yZ2UubmV0L0RURC9zb2RpcG9kaS0wLmR0ZCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczpzdmc9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjQyIiB2aWV3Qm94PSIwIDAgMjQwIDQyIiB2ZXJzaW9uPSIxLjEiIGlkPSJzdmc5Ij4KICA8ZGVmcyBpZD0iZGVmczIiPgogICAgPHBhdHRlcm4gaWQ9ImxvZ28tZ3JpZCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gOCAwIEwgMCAwIDAgOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjAuNSIgaWQ9InBhdGgxIj48L3BhdGg+CiAgICA8L3BhdHRlcm4+CiAgICA8bWFzayBpZD0ic3dvb3NoLWN1dG91dCI+CiAgICAgIDxyZWN0IHdpZHRoPSIyNDAiIGhlaWdodD0iNDIiIGZpbGw9IndoaXRlIiBpZD0icmVjdDEiPjwvcmVjdD4KICAgICAgPHBhdGggZD0iTSAtNSAzNiBRIDEyIDIwIDI4IDEyIiBmaWxsPSJub25lIiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjQuNSIgaWQ9InBhdGgyIj48L3BhdGg+CiAgICA8L21hc2s+CiAgPC9kZWZzPgogIDx0ZXh0IHg9IjAiIHk9IjM0IiBmb250LWZhbWlseT0iT3V0Zml0LCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzRweCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iIzJkMzEzZiIgbGV0dGVyLXNwYWNpbmc9IjAuNSIgbWFzaz0idXJsKCNzd29vc2gtY3V0b3V0KSIgaWQ9InRleHQ2IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzLjY3MDI2NCwtMS4yNTE2OTkzKSI+QUlST1dURUs8L3RleHQ+Cjwvc3ZnPgo=";
 
 
@@ -1048,8 +1066,8 @@
             return p.join(' ') + ' Rupees Only';
         }
 
-        function addRow() { rows.push({ desc: '', units: '', unitPrice: '', total: '' }); renderRows(); }
-        function removeRow(i) { rows.length === 1 ? rows = [{ desc: '', units: '', unitPrice: '', total: '' }] : rows.splice(i, 1); renderRows(); }
+        function addRow() { rows.push({ desc: '', hsn: '', units: '', unitPrice: '', total: '' }); renderRows(); }
+        function removeRow(i) { rows.length === 1 ? rows = [{ desc: '', hsn: '', units: '', unitPrice: '', total: '' }] : rows.splice(i, 1); renderRows(); }
         function rowChange(i, f, v) {
             rows[i][f] = v;
             // Always update total based on units & price if either changes
@@ -1070,6 +1088,7 @@
     <tr>
       <td style="text-align:center;color:#aaa;font-size:11px">${i + 1}</td>
       <td><input value="${r.desc || ''}" oninput="rowChange(${i},'desc',this.value)" placeholder="Description" style="font-size:11px"/></td>
+      <td><input value="${r.hsn || ''}" oninput="rowChange(${i},'hsn',this.value)" placeholder="998344" style="text-align:center;font-size:11px"/></td>
       <td><input type="number" value="${r.units || ''}" oninput="rowChange(${i},'units',this.value)" style="text-align:center"/></td>
       <td><input type="number" value="${r.unitPrice || ''}" oninput="rowChange(${i},'unitPrice',this.value)" style="text-align:right"/></td>
       <td><input class="tinp" type="number" value="${r.total || ''}" oninput="rowChange(${i},'total',this.value)" style="text-align:right;background:#f5f5f5"/></td>
@@ -1110,6 +1129,7 @@
     <tr>
       <td class="c" style="color:#888">${i + 1}</td>
       <td>${r.desc || '—'}</td>
+      <td class="c">${r.hsn || '—'}</td>
       <td class="c">${r.units || '—'}</td>
       <td class="r">${r.unitPrice ? Number(r.unitPrice).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
       <td class="r num">${r.total !== '' ? Number(r.total).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
@@ -1147,6 +1167,7 @@
         <div class="wo-box">
           ${g('woNo') ? `<div class="wo-item"><div class="lbl">Work Order Number</div><div class="wo-val">${g('woNo')}</div></div>` : ''}
           ${g('woDate') ? `<div class="wo-item"><div class="lbl">Work Order Date</div><div class="wo-val">${formatDate(g('woDate'))}</div></div>` : ''}
+          ${g('payTerms') ? `<div class="wo-item"><div class="lbl">Payment Terms</div><div class="wo-val">${g('payTerms')}</div></div>` : ''}
         </div>
       </div>
 
@@ -1155,10 +1176,11 @@
         <table class="inv-tbl">
           <thead><tr>
             <th class="c" style="width:5%">#</th>
-            <th style="width:50%">Description</th>
-            <th class="c" style="width:10%">Units</th>
-            <th class="r" style="width:17%">Unit Price (₹)</th>
-            <th class="r" style="width:18%">Total (₹)</th>
+            <th style="width:42%">Description</th>
+            <th class="c" style="width:13%">HSN/SAC</th>
+            <th class="c" style="width:8%">Units</th>
+            <th class="r" style="width:16%">Unit Price (₹)</th>
+            <th class="r" style="width:16%">Total (₹)</th>
           </tr></thead>
           <tbody>${itemRows}</tbody>
         </table>
@@ -1185,8 +1207,8 @@
         </div>
         <div class="totals-box">
           <div class="tot-line"><span>Subtotal</span><span>${inr(sub)}</span></div>
-          <div class="tot-line"><span>GST (${rate}%)</span><span>${inr(gst)}</span></div>
-          <div class="tot-line grand"><span>Total (Incl. GST)</span><span>${inr(grand)}</span></div>
+          <div class="tot-line"><span>IGST (${rate}%)</span><span>${inr(gst)}</span></div>
+          <div class="tot-line grand"><span>Total (Incl. IGST)</span><span>${inr(grand)}</span></div>
           ${showPayable ? `<div class="payable-box">
             <div class="p-lbl">Payable (${pct}% of total)</div>
             <div class="p-amt">${inr(grand)}</div>
@@ -1284,7 +1306,7 @@
 
         /* ─── Draft ─── */
         function collectData() {
-            return { invoiceType, invNo: g('invNo'), invDate: g('invDate'), fromName: g('fromName'), fromAddr: g('fromAddr'), fromPhone: g('fromPhone'), fromEmail: g('fromEmail'), fromGST: g('fromGST'), fromPAN: g('fromPAN'), toName: g('toName'), toAddr: g('toAddr'), toEmail: g('toEmail'), toGST: g('toGST'), toPAN: g('toPAN'), woNo: g('woNo'), woDate: g('woDate'), gstRate: g('gstRate'), payPct: g('payPct'), rows, bankName: g('bankName'), bankHolder: g('bankHolder'), bankAcc: g('bankAcc'), bankIFSC: g('bankIFSC'), bankBranch: g('bankBranch'), bankBranchAddr: g('bankBranchAddr'), notes: g('notes') };
+            return { invoiceType, invNo: g('invNo'), invDate: g('invDate'), fromName: g('fromName'), fromAddr: g('fromAddr'), fromPhone: g('fromPhone'), fromEmail: g('fromEmail'), fromGST: g('fromGST'), fromPAN: g('fromPAN'), toName: g('toName'), toAddr: g('toAddr'), toEmail: g('toEmail'), toGST: g('toGST'), toPAN: g('toPAN'), woNo: g('woNo'), woDate: g('woDate'), payTerms: g('payTerms'), gstRate: g('gstRate'), payPct: g('payPct'), rows, bankName: g('bankName'), bankHolder: g('bankHolder'), bankAcc: g('bankAcc'), bankIFSC: g('bankIFSC'), bankBranch: g('bankBranch'), bankBranchAddr: g('bankBranchAddr'), notes: g('notes') };
         }
         function msg(html) { const el = document.getElementById('saveMsg'); el.innerHTML = html; setTimeout(() => el.innerHTML = '', 2500); }
         function saveDraft() { localStorage.setItem('gst_inv2', JSON.stringify(collectData())); msg('<span class="badge badge-ok">✓ Saved</span>'); }
@@ -1292,20 +1314,21 @@
             try {
                 const d = localStorage.getItem('gst_inv2'); if (!d) { alert('No draft.'); return; }
                 const o = JSON.parse(d);
-                ['invNo', 'invDate', 'fromName', 'fromAddr', 'fromPhone', 'fromEmail', 'fromGST', 'fromPAN', 'toName', 'toAddr', 'toEmail', 'toGST', 'toPAN', 'woNo', 'woDate', 'gstRate', 'payPct', 'bankName', 'bankHolder', 'bankAcc', 'bankIFSC', 'bankBranch', 'bankBranchAddr', 'notes'].forEach(k => { if (document.getElementById(k)) document.getElementById(k).value = o[k] || ''; });
+                ['invNo', 'invDate', 'fromName', 'fromAddr', 'fromPhone', 'fromEmail', 'fromGST', 'fromPAN', 'toName', 'toAddr', 'toEmail', 'toGST', 'toPAN', 'woNo', 'woDate', 'payTerms', 'gstRate', 'payPct', 'bankName', 'bankHolder', 'bankAcc', 'bankIFSC', 'bankBranch', 'bankBranchAddr', 'notes'].forEach(k => { if (document.getElementById(k)) document.getElementById(k).value = o[k] || ''; });
                 invoiceType = o.invoiceType || 'Tax Invoice';
                 document.querySelectorAll('.ttab').forEach(t => t.classList.toggle('active', t.textContent.trim() === invoiceType));
-                rows = o.rows || [{ desc: '', units: '', unitPrice: '', total: '' }];
+                rows = o.rows || [{ desc: '', hsn: '', units: '', unitPrice: '', total: '' }];
                 renderRows(); msg('<span class="badge badge-info">✓ Loaded</span>');
             } catch (e) { console.error(e); alert('Error loading draft.'); }
         }
         function deleteDraft() { if (confirm('Delete draft?')) { localStorage.removeItem('gst_inv2'); msg('<span class="badge badge-err">Deleted</span>'); } }
         function resetForm() {
             if (!confirm('Reset all fields?')) return;
-            rows = [{ desc: '', units: '', unitPrice: '', total: '' }];
+            rows = [{ desc: '', hsn: '', units: '', unitPrice: '', total: '' }];
             ['toName', 'toAddr', 'toGST', 'toPAN', 'toEmail', 'woNo', 'woDate', 'notes'].forEach(id => {
                 const el = document.getElementById(id); if (el) el.value = '';
             });
+            document.getElementById('payTerms').value = '100% Against Proforma';
             document.getElementById('invNo').value = 'KT-2026-' + Date.now().toString().slice(-3);
             document.getElementById('gstRate').value = '18';
             document.getElementById('payPct').value = '100';
