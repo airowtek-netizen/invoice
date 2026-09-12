@@ -923,6 +923,11 @@
             <div class="sec">
                 <div class="sec-title">Line Items</div>
                 <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;font-size:11px;color:#555">
+                    <span>GST Type:</span>
+                    <select id="gstType" onchange="recalc()" style="border:1px solid #ddd;border-radius:4px;padding:4px 6px;font-size:12px;font-family:inherit;">
+                        <option value="IGST">IGST</option>
+                        <option value="CGST_SGST">CGST & SGST</option>
+                    </select>
                     <span>GST Rate:</span>
                     <input id="gstRate" type="number" value="18" min="0" max="100" onchange="recalc()"
                         style="width:55px;border:1px solid #ddd;border-radius:4px;padding:4px 6px;font-size:12px" />
@@ -946,9 +951,10 @@
 
                 <div class="tot-blk">
                     <div class="tot-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
-                    <div class="tot-row"><span>IGST (<span id="gstLbl">18</span>%)</span><span id="gstAmt">₹0</span>
-                    </div>
-                    <div class="tot-row grand"><span>Total (Incl. IGST)</span><span id="grandTotal">₹0</span></div>
+                    <div class="tot-row" id="rowIGST"><span>IGST (<span id="gstLbl">18</span>%)</span><span id="gstAmt">₹0</span></div>
+                    <div class="tot-row" id="rowCGST" style="display:none"><span>CGST (<span id="cgstLbl">9</span>%)</span><span id="cgstAmt">₹0</span></div>
+                    <div class="tot-row" id="rowSGST" style="display:none"><span>SGST (<span id="sgstLbl">9</span>%)</span><span id="sgstAmt">₹0</span></div>
+                    <div class="tot-row grand"><span>Total (Incl. Taxes)</span><span id="grandTotal">₹0</span></div>
                 </div>
                 <div class="words-lbl" id="amountWords">Amount in words will appear here</div>
 
@@ -1100,15 +1106,39 @@
         function recalc() {
             let fullSub = rows.reduce((a, r) => a + (Math.round(parseFloat(r.total)) || 0), 0);
             let rate = parseFloat(g('gstRate')) || 0;
-            let fullGst = fullSub * rate / 100, fullGrand = fullSub + fullGst;
+            let type = g('gstType') || 'IGST';
             let pct = parseFloat(g('payPct')) || 100;
+            
+            let fullGst = fullSub * rate / 100;
             let sub = Math.round(fullSub * pct / 100);
-            let gst = Math.round(fullGst * pct / 100);
-            let grand = sub + gst;
+            let grand = 0;
+            
             document.getElementById('subtotal').textContent = inr(sub);
-            document.getElementById('gstAmt').textContent = inr(gst);
+            
+            if (type === 'IGST') {
+                let gst = Math.round(fullGst * pct / 100);
+                grand = sub + gst;
+                document.getElementById('rowIGST').style.display = 'flex';
+                document.getElementById('rowCGST').style.display = 'none';
+                document.getElementById('rowSGST').style.display = 'none';
+                document.getElementById('gstAmt').textContent = inr(gst);
+                document.getElementById('gstLbl').textContent = rate;
+            } else {
+                let halfRate = rate / 2;
+                let fullCgst = fullSub * halfRate / 100;
+                let cgst = Math.round(fullCgst * pct / 100);
+                let sgst = Math.round(fullCgst * pct / 100);
+                grand = sub + cgst + sgst;
+                document.getElementById('rowIGST').style.display = 'none';
+                document.getElementById('rowCGST').style.display = 'flex';
+                document.getElementById('rowSGST').style.display = 'flex';
+                document.getElementById('cgstAmt').textContent = inr(cgst);
+                document.getElementById('sgstAmt').textContent = inr(sgst);
+                document.getElementById('cgstLbl').textContent = halfRate;
+                document.getElementById('sgstLbl').textContent = halfRate;
+            }
+            
             document.getElementById('grandTotal').textContent = inr(grand);
-            document.getElementById('gstLbl').textContent = rate;
             document.getElementById('amountWords').textContent = numWords(grand);
             document.getElementById('payPctLbl').textContent = pct;
             document.getElementById('payAmt').textContent = inr(grand);
@@ -1118,11 +1148,16 @@
         function renderPreview() {
             let fullSub = rows.reduce((a, r) => a + (Math.round(parseFloat(r.total)) || 0), 0);
             let rate = parseFloat(g('gstRate')) || 0;
-            let fullGst = fullSub * rate / 100, fullGrand = fullSub + fullGst;
+            let type = g('gstType') || 'IGST';
             let pct = parseFloat(g('payPct')) || 100;
             let sub = Math.round(fullSub * pct / 100);
+            let fullGst = fullSub * rate / 100;
             let gst = Math.round(fullGst * pct / 100);
-            let grand = sub + gst;
+            let halfRate = rate / 2;
+            let fullCgst = fullSub * halfRate / 100;
+            let cgst = Math.round(fullCgst * pct / 100);
+            let sgst = Math.round(fullCgst * pct / 100);
+            let grand = type === 'IGST' ? (sub + gst) : (sub + cgst + sgst);
             let showPayable = pct < 100;
 
             let itemRows = rows.map((r, i) => `
@@ -1207,8 +1242,12 @@
         </div>
         <div class="totals-box">
           <div class="tot-line"><span>Subtotal</span><span>${inr(sub)}</span></div>
-          <div class="tot-line"><span>IGST (${rate}%)</span><span>${inr(gst)}</span></div>
-          <div class="tot-line grand"><span>Total (Incl. IGST)</span><span>${inr(grand)}</span></div>
+          ${type === 'IGST' 
+            ? `<div class="tot-line"><span>IGST (${rate}%)</span><span>${inr(gst)}</span></div>` 
+            : `<div class="tot-line"><span>CGST (${halfRate}%)</span><span>${inr(cgst)}</span></div>
+               <div class="tot-line"><span>SGST (${halfRate}%)</span><span>${inr(sgst)}</span></div>`
+          }
+          <div class="tot-line grand"><span>Total (Incl. Taxes)</span><span>${inr(grand)}</span></div>
           ${showPayable ? `<div class="payable-box">
             <div class="p-lbl">Payable (${pct}% of total)</div>
             <div class="p-amt">${inr(grand)}</div>
@@ -1306,7 +1345,7 @@
 
         /* ─── Draft ─── */
         function collectData() {
-            return { invoiceType, invNo: g('invNo'), invDate: g('invDate'), fromName: g('fromName'), fromAddr: g('fromAddr'), fromPhone: g('fromPhone'), fromEmail: g('fromEmail'), fromGST: g('fromGST'), fromPAN: g('fromPAN'), toName: g('toName'), toAddr: g('toAddr'), toEmail: g('toEmail'), toGST: g('toGST'), toPAN: g('toPAN'), woNo: g('woNo'), woDate: g('woDate'), payTerms: g('payTerms'), gstRate: g('gstRate'), payPct: g('payPct'), rows, bankName: g('bankName'), bankHolder: g('bankHolder'), bankAcc: g('bankAcc'), bankIFSC: g('bankIFSC'), bankBranch: g('bankBranch'), bankBranchAddr: g('bankBranchAddr'), notes: g('notes') };
+            return { invoiceType, invNo: g('invNo'), invDate: g('invDate'), fromName: g('fromName'), fromAddr: g('fromAddr'), fromPhone: g('fromPhone'), fromEmail: g('fromEmail'), fromGST: g('fromGST'), fromPAN: g('fromPAN'), toName: g('toName'), toAddr: g('toAddr'), toEmail: g('toEmail'), toGST: g('toGST'), toPAN: g('toPAN'), woNo: g('woNo'), woDate: g('woDate'), payTerms: g('payTerms'), gstType: g('gstType'), gstRate: g('gstRate'), payPct: g('payPct'), rows, bankName: g('bankName'), bankHolder: g('bankHolder'), bankAcc: g('bankAcc'), bankIFSC: g('bankIFSC'), bankBranch: g('bankBranch'), bankBranchAddr: g('bankBranchAddr'), notes: g('notes') };
         }
         function msg(html) { const el = document.getElementById('saveMsg'); el.innerHTML = html; setTimeout(() => el.innerHTML = '', 2500); }
         function saveDraft() { localStorage.setItem('gst_inv2', JSON.stringify(collectData())); msg('<span class="badge badge-ok">✓ Saved</span>'); }
@@ -1314,7 +1353,8 @@
             try {
                 const d = localStorage.getItem('gst_inv2'); if (!d) { alert('No draft.'); return; }
                 const o = JSON.parse(d);
-                ['invNo', 'invDate', 'fromName', 'fromAddr', 'fromPhone', 'fromEmail', 'fromGST', 'fromPAN', 'toName', 'toAddr', 'toEmail', 'toGST', 'toPAN', 'woNo', 'woDate', 'payTerms', 'gstRate', 'payPct', 'bankName', 'bankHolder', 'bankAcc', 'bankIFSC', 'bankBranch', 'bankBranchAddr', 'notes'].forEach(k => { if (document.getElementById(k)) document.getElementById(k).value = o[k] || ''; });
+                ['invNo', 'invDate', 'fromName', 'fromAddr', 'fromPhone', 'fromEmail', 'fromGST', 'fromPAN', 'toName', 'toAddr', 'toEmail', 'toGST', 'toPAN', 'woNo', 'woDate', 'payTerms', 'gstType', 'gstRate', 'payPct', 'bankName', 'bankHolder', 'bankAcc', 'bankIFSC', 'bankBranch', 'bankBranchAddr', 'notes'].forEach(k => { if (document.getElementById(k)) document.getElementById(k).value = o[k] || ''; });
+                if (!o.gstType && document.getElementById('gstType')) document.getElementById('gstType').value = 'IGST';
                 invoiceType = o.invoiceType || 'Tax Invoice';
                 document.querySelectorAll('.ttab').forEach(t => t.classList.toggle('active', t.textContent.trim() === invoiceType));
                 rows = o.rows || [{ desc: '', hsn: '', units: '', unitPrice: '', total: '' }];
@@ -1330,6 +1370,7 @@
             });
             document.getElementById('payTerms').value = '100% Against Proforma';
             document.getElementById('invNo').value = 'KT-2026-' + Date.now().toString().slice(-3);
+            document.getElementById('gstType').value = 'IGST';
             document.getElementById('gstRate').value = '18';
             document.getElementById('payPct').value = '100';
             document.getElementById('invDate').value = new Date().toISOString().split('T')[0];
